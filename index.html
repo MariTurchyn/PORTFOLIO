@@ -2420,6 +2420,13 @@ class MariaTest {
     note.textContent = "Live repository data loads when the site is hosted on GitHub Pages.";
   }
 
+  function localDesc(name) {
+    const n = name.toLowerCase();
+    if (n === "portfolio" || n === (S.githubUser + ".github.io").toLowerCase()) return "This portfolio site, hand-built with vanilla JavaScript, WebGL and GSAP.";
+    const p = P.find((x) => x.repo && x.repo.split("/").pop().toLowerCase() === n);
+    return p ? p.summary.split(". ")[0].replace(/\.$/, "") + "." : "A personal Java project.";
+  }
+
   async function load() {
     try {
       const ctrl = new AbortController();
@@ -2430,7 +2437,7 @@ class MariaTest {
       const repos = (await res.json()).filter((r) => !r.fork);
       if (!repos.length) throw new Error("empty");
       wrap.innerHTML = repos.slice(0, 6).map((r) => card({
-        name: r.name, desc: r.description || "No description yet.", url: r.html_url, lang: r.language, when: ago(r.pushed_at),
+        name: r.name, desc: r.description || localDesc(r.name), url: r.html_url, lang: r.language, when: ago(r.pushed_at),
       })).join("");
       note.textContent = "Pulled live from the GitHub API.";
     } catch (e) {
